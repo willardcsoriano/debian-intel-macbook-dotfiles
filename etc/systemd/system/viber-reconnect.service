@@ -1,0 +1,20 @@
+# Close Viber's stale connections after every wake (see viber-reconnect).
+# sleep.target pulls this in as the system goes to sleep; when sleep.target
+# stops after the wake, nothing needs this unit any more, so it stops and
+# ExecStop runs. systemd 257 no longer reads /etc/systemd/system-sleep, so a
+# unit tied to sleep.target is how a hook runs on wake. The script runs as a
+# separate transient unit (--no-block): it waits up to 30s for the network,
+# and a sleep started in that time would otherwise wait for it.
+[Unit]
+Description=Reconnect Viber after the system wakes
+Before=sleep.target
+StopWhenUnneeded=yes
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/bin/true
+ExecStop=-/usr/bin/systemd-run --no-block --quiet --collect --unit=viber-reconnect-wake /usr/local/sbin/viber-reconnect
+
+[Install]
+WantedBy=sleep.target

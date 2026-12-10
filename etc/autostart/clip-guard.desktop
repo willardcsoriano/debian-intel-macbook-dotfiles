@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=clip-guard
+Comment=Puts the clipboard back when the terminal's Copy empties it (dotfiles)
+Exec=sh -c "systemctl --user reset-failed clip-guard.service; systemctl --user restart clip-guard.service"
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

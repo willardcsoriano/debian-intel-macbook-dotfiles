@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Steam
+Comment=Start Steam, with a progress bar while it updates itself
+# install.sh writes the absolute path: the desktop session's PATH has no
+# ~/.local/bin, so a bare "steam-launch" would not be found from the menu.
+Exec="@BIN@/steam-launch" %U
+Icon=steam
+Terminal=false
+Categories=Game;
+MimeType=x-scheme-handler/steam;x-scheme-handler/steamlink;
+Keywords=games;valve;steam;

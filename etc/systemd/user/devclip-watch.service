@@ -1,0 +1,46 @@
+# Puts every copy made in tmux on the dev VM on this machine's clipboard
+# (devclip watch; see notes/dev-clipboard.md). XFCE never starts
+# graphical-session.target, so etc/autostart/devclip-watch.desktop starts this
+# at login instead of a target pulling it in. devclip reconnects on its own
+# after a dropped link; Restart covers a crash.
+#
+# The watcher logs in to the host on its own SSH connection, so it needs the
+# desktop session's ssh-agent, which holds the key. systemd's user manager
+# carries a different agent's socket, so the login entry writes the session's
+# SSH_AUTH_SOCK to the runtime file read below, for this service only.
+[Unit]
+Description=Copy tmux copies on the dev VM to this clipboard (devclip watch)
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=simple
+EnvironmentFile=-%t/devclip-watch.env
+ExecStart=%h/.local/bin/devclip watch
+Restart=on-failure
+RestartSec=5
+
+# Limits: one huge copy on the host must not swell this on the laptop.
+# Past MemoryMax the kernel kills it and Restart brings it back.
+MemoryMax=256M
+TasksMax=32
+
+# Sandbox, as far as a user service can go. Filesystem confinement
+# (ProtectSystem, ProtectHome, PrivateDevices, ProtectKernel*) needs a user
+# namespace here, where root-owned files show as owned by nobody, and ssh then
+# refuses /etc/ssh/ssh_config.d as badly owned; making ssh skip the system
+# config would bypass that check rather than satisfy it, so those are left
+# out. What remains is seccomp: the process can never gain privileges, use
+# socket families other than Unix and IP, create namespaces, or make
+# privileged or resource-limit system calls, and its files are private.
+NoNewPrivileges=yes
+UMask=0077
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources

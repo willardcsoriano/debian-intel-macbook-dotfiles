@@ -1,0 +1,32 @@
+# Puts the clipboard back when Xfce Terminal's Copy empties it (clip-guard;
+# see notes/dev-clipboard.md). XFCE never starts graphical-session.target, so
+# etc/autostart/clip-guard.desktop starts this at login instead of a target
+# pulling it in; Restart covers a crash or a lost display.
+[Unit]
+Description=Undo the terminal emptying the clipboard (clip-guard)
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/clip-guard
+Restart=on-failure
+RestartSec=5
+
+# It holds at most one clipboard text (16 MB) in memory.
+MemoryMax=128M
+TasksMax=16
+
+# Sandbox: it talks only to the X server, over its Unix socket, and runs
+# xclip. Filesystem confinement needs a user namespace here (see
+# devclip-watch.service), so what remains is seccomp and no network.
+NoNewPrivileges=yes
+UMask=0077
+RestrictAddressFamilies=AF_UNIX
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources

@@ -1,0 +1,4 @@
+{
+    "remote.SSH.connectTimeout": 60,
+    "remote.SSH.useLocalServer": true
+}

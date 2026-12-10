@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=devclip watch
+Comment=Copies made in tmux on the dev VM reach this clipboard (dotfiles)
+Exec=sh -c "echo SSH_AUTH_SOCK=\\$SSH_AUTH_SOCK >\\$XDG_RUNTIME_DIR/devclip-watch.env; systemctl --user reset-failed devclip-watch.service; systemctl --user restart devclip-watch.service"
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
