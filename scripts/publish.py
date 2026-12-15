@@ -364,7 +364,9 @@ def make_plan(src: Path, dest_repo: Path, terms: Terms, secrets) -> Plan:
         target = dest_repo / dest
         if not target.is_file():
             adds.append(dest)
-        elif target.read_bytes() != data or (target.stat().st_mode & 0o777) != mode:
+        # Git records only the executable bit, so compare that alone: a checkout
+        # under umask 002 writes 664 where the export would write 644.
+        elif target.read_bytes() != data or bool(target.stat().st_mode & stat.S_IXUSR) != bool(mode & stat.S_IXUSR):
             changes.append(dest)
         else:
             continue

@@ -106,6 +106,13 @@ check "private and undecided files are not published" bash -c '[ ! -e "$1/diary.
 check "the public clone is left clean" [ -z "$(git -C "$PUB" status --porcelain)" ]
 run
 check "afterwards, nothing is pending" has "none: the public copy is up to date"
+chmod g+w "$PUB/README.md"   # as a checkout under umask 002 writes it
+run
+check "a group-write bit git does not track is not a change" has "none: the public copy is up to date"
+chmod -x "$PUB/tool.sh"
+run
+check "a lost executable bit is a change" has "change  tool.sh"
+chmod +x "$PUB/tool.sh"
 n=$(pub_commits)
 run publish
 check "nothing to publish: says so" has "Nothing to publish."
